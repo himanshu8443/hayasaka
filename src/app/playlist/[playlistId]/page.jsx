@@ -1,13 +1,22 @@
 import PlayButton from "@/components/PlayButton";
 import SongList from "@/components/SongsList";
 import { getplaylistData, homePageData } from "@/services/dataAPI";
+import { buildPlaylistJsonLd, serializeJsonLd } from "@/utils/structuredData";
 
 const page = async ({ params }) => {
   const resolvedParams = await params;
-  const playlistData = await getplaylistData(resolvedParams?.playlistId);
+  const playlistId = resolvedParams?.playlistId;
+  const playlistData = await getplaylistData(playlistId);
+  const jsonLd = buildPlaylistJsonLd(playlistData, playlistId);
 
   return (
     <div className="w-11/12 m-auto mt-16">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
       <div className=" flex flex-col lg:flex-row items-center">
         {false ? (
           <div
@@ -30,7 +39,7 @@ const page = async ({ params }) => {
           <img
             className=" rounded-full"
             src={playlistData?.image?.[2]?.url || playlistData?.image?.[1]?.url || playlistData?.image?.[0]?.url || ""}
-            alt={playlistData?.name || playlistData?.title}
+            alt={playlistData?.name || playlistData?.title || "Playlist cover"}
             width={300}
             height={300}
           />

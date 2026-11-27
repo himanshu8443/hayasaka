@@ -1,4 +1,5 @@
 import { SITE_NAME, SITE_URL, ORG_CONTACT_EMAIL } from "@/utils/siteConfig";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/utils/structuredData";
 
 export const metadata = {
   title: "DMCA & Copyright Policy",
@@ -8,8 +9,20 @@ export const metadata = {
 };
 
 const Page = () => {
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    ...buildBreadcrumbJsonLd([
+      { name: "Home", url: SITE_URL },
+      { name: "DMCA", url: `${SITE_URL}/dmca` },
+    ]),
+  };
+
   return (
     <div className="w-11/12 mt-20 mx-auto text-white min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <h1 className="mt-4 text-3xl font-bold">Disclaimer</h1>
       <p className="mt-4 text-lg">
         {SITE_NAME} is a music search engine using open source APIs and does not

@@ -15,6 +15,12 @@ export default async function sitemap() {
       priority: 1,
     },
     {
+      url: `${SITE_URL}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/dmca`,
       lastModified: now,
       changeFrequency: "yearly",
@@ -24,7 +30,7 @@ export default async function sitemap() {
 
   try {
     const data = await homePageData(["english", "hindi", "punjabi"]);
-    const { playlists, albums } = extractCatalogLinks(data);
+    const { playlists, albums, artists } = extractCatalogLinks(data);
 
     for (const item of playlists) {
       entries.push({
@@ -36,6 +42,15 @@ export default async function sitemap() {
     }
 
     for (const item of albums) {
+      entries.push({
+        url: `${SITE_URL}${item.href}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      });
+    }
+
+    for (const item of artists) {
       entries.push({
         url: `${SITE_URL}${item.href}`,
         lastModified: now,

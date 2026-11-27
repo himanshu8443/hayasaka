@@ -72,78 +72,76 @@ const SongCard = ({ song, isPlaying, activeSong }) => {
     (song?.subtitle != "JioSaavn" && song?.subtitle) ||
     "";
 
+  const cardHref =
+    song?.type === "album"
+      ? `/album/${song?.id}`
+      : song?.type === "playlist"
+      ? `/playlist/${song?.id}`
+      : null;
+
+  const cardBody = (
+    <>
+      <div className="relative w-full lg:h-[178px] group">
+        <div
+          className={`absolute inset-0 p-2 justify-center items-center bg-black bg-opacity-0 group-hover:flex ${
+            activeSong?.id === song?.id
+              ? "hover:flex hover:bg-black hover:bg-opacity-70"
+              : "hidden"
+          }`}
+        >
+          <PlayPause
+            isPlaying={isPlaying}
+            activeSong={activeSong}
+            song={song}
+            loading={loading}
+            handlePause={handlePauseClick}
+            handlePlay={handlePlayClick}
+          />
+        </div>
+        <img
+          width={200}
+          height={200}
+          loading="lazy"
+          alt={
+            song?.name?.replaceAll("&#039;", "'")?.replaceAll("&amp;", "&") ||
+            song?.title ||
+            "Track cover"
+          }
+          srcSet={`${song?.image?.[0]?.url || song?.image?.[0]?.link || ""} 320w, ${
+            song?.image?.[1]?.url || song?.image?.[1]?.link || ""
+          } 480w, ${song?.image?.[2]?.url || song?.image?.[2]?.link || ""} 800w`}
+          sizes="(max-width: 320px) 280px, (max-width: 480px) 440px, 800px"
+          src={song?.image?.[1]?.url || song?.image?.[1]?.link || song?.image?.[2]?.url || ""}
+          className={`${
+            song?.type === "playlist" && song?.subtitle === "JioSaavn"
+              ? "rounded-full"
+              : "rounded-lg"
+          } w-full h-full `}
+        />
+      </div>
+
+      <div className=" mt-2 lg:mt-4 flex flex-col">
+        <p
+          className={`font-semibold text-xs lg:text-sm text-white truncate w-full ${
+            song?.subtitle === "JioSaavn" ? "text-center" : ""
+          }`}
+        >
+          {song?.name?.replaceAll("&#039;", "'")?.replaceAll("&amp;", "&") ||
+            song?.title}
+        </p>
+        <p className="text-[9px] lg:text-xs truncate text-gray-300 mt-1">
+          {artistDisplay}
+        </p>
+      </div>
+    </>
+  );
+
   return (
     <div
       key={song?.id}
       className="flex flex-col xl:w-[205px] p-2 bg-white/5 bg-opacity-80 backdrop-blur-sm rounded-lg cursor-pointer"
     >
-      <Link
-        onClick={(e) => {
-          if (song?.type == "song") {
-            e.preventDefault();
-          }
-        }}
-        href={
-          song?.type === "album"
-            ? `/album/${song?.id}`
-            : song?.type === "playlist"
-            ? `/playlist/${song?.id}`
-            : ""
-        }
-      >
-        <div className="relative w-full lg:h-[178px] group">
-          <div
-            className={`absolute inset-0 p-2 justify-center items-center bg-black bg-opacity-0 group-hover:flex ${
-              activeSong?.id === song?.id
-                ? "hover:flex hover:bg-black hover:bg-opacity-70"
-                : "hidden"
-            }`}
-          >
-            <PlayPause
-              isPlaying={isPlaying}
-              activeSong={activeSong}
-              song={song}
-              loading={loading}
-              handlePause={handlePauseClick}
-              handlePlay={handlePlayClick}
-            />
-          </div>
-          <img
-            width={200}
-            height={200}
-            loading="lazy"
-            alt={
-              song?.name?.replaceAll("&#039;", "'")?.replaceAll("&amp;", "&") ||
-              song?.title ||
-              "Track cover"
-            }
-            srcSet={`${song?.image?.[0]?.url || song?.image?.[0]?.link || ""} 320w, ${
-              song?.image?.[1]?.url || song?.image?.[1]?.link || ""
-            } 480w, ${song?.image?.[2]?.url || song?.image?.[2]?.link || ""} 800w`}
-            sizes="(max-width: 320px) 280px, (max-width: 480px) 440px, 800px"
-            src={song?.image?.[1]?.url || song?.image?.[1]?.link || song?.image?.[2]?.url || ""}
-            className={`${
-              song?.type === "playlist" && song?.subtitle === "JioSaavn"
-                ? "rounded-full"
-                : "rounded-lg"
-            } w-full h-full `}
-          />
-        </div>
-
-        <div className=" mt-2 lg:mt-4 flex flex-col">
-          <p
-            className={`font-semibold text-xs lg:text-sm text-white truncate w-full ${
-              song?.subtitle === "JioSaavn" ? "text-center" : ""
-            }`}
-          >
-            {song?.name?.replaceAll("&#039;", "'")?.replaceAll("&amp;", "&") ||
-              song?.title}
-          </p>
-          <p className="text-[9px] lg:text-xs truncate text-gray-300 mt-1">
-            {artistDisplay}
-          </p>
-        </div>
-      </Link>
+      {cardHref ? <Link href={cardHref}>{cardBody}</Link> : <div>{cardBody}</div>}
     </div>
   );
 };

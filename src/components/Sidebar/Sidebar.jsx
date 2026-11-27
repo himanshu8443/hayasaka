@@ -62,6 +62,13 @@ const Sidebar = ({ showNav, setShowNav }) => {
       <div className="px-5 py-4 pb-24 border-t border-white/10 flex items-center justify-between text-sm text-gray-400 flex-shrink-0">
         <div className="flex gap-5">
           <Link
+            href="/about"
+            onClick={() => setShowNav(false)}
+            className="hover:text-white transition-colors"
+          >
+            About
+          </Link>
+          <Link
             href="/dmca"
             onClick={() => setShowNav(false)}
             className="hover:text-white transition-colors"

@@ -20,6 +20,7 @@ import {
 import { useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { MdOutlineDeleteOutline } from "react-icons/md";
+import Link from "next/link";
 
 const SongsList = ({
   SongData,
@@ -29,7 +30,6 @@ const SongsList = ({
   playlistID,
   setSongs,
 }) => {
-  console.log("SongData", SongData);
   const { activeSong } = useSelector((state) => state.player);
   const [showMenu, setShowMenu] = useState(false);
   const [playlists, setPlaylists] = useState([]);
@@ -128,11 +128,32 @@ const SongsList = ({
                       ?.replaceAll("&amp;", "&")}
                   </p>
                   <p className="text-gray-400 truncate text-xs">
-                    {Array.isArray(song?.artists?.primary)
-                      ? song.artists.primary.map((artist) => artist?.name).join(", ")
-                      : Array.isArray(song?.artists)
-                      ? song.artists.map((artist) => artist?.name).join(", ")
-                      : song?.artists?.primary || ""}
+                    {(() => {
+                      const primaryArtists = Array.isArray(song?.artists?.primary)
+                        ? song.artists.primary
+                        : Array.isArray(song?.artists)
+                        ? song.artists
+                        : null;
+                      if (primaryArtists && primaryArtists.length > 0) {
+                        return primaryArtists.map((artist, idx) => (
+                          <React.Fragment key={artist?.id || idx}>
+                            {artist?.id ? (
+                              <Link
+                                href={`/artist/${encodeURIComponent(String(artist.id))}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="hover:text-white hover:underline"
+                              >
+                                {artist?.name}
+                              </Link>
+                            ) : (
+                              <span>{artist?.name}</span>
+                            )}
+                            {idx < primaryArtists.length - 1 && ", "}
+                          </React.Fragment>
+                        ));
+                      }
+                      return song?.artists?.primary || "";
+                    })()}
                   </p>
                 </div>
               </div>

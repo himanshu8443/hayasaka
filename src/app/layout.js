@@ -8,6 +8,7 @@ import SongsHistory from "@/components/SongsHistory";
 import { Toaster } from "react-hot-toast";
 import AuthProvider from "./AuthProvider";
 import AnalyticsScripts from "@/components/AnalyticsScripts";
+import { serializeJsonLd } from "@/utils/structuredData";
 import { Poppins } from "next/font/google";
 import {
   SITE_URL,
@@ -63,15 +64,6 @@ export const metadata = {
     siteName: SITE_NAME,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 512,
-        height: 512,
-        alt: `${SITE_NAME} - ${SITE_TAGLINE}`,
-        type: "image/png",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -79,7 +71,6 @@ export const metadata = {
     creator: TWITTER_HANDLE,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: [OG_IMAGE],
   },
   robots: {
     index: true,
@@ -200,7 +191,7 @@ export default function RootLayout({ children }) {
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
       </head>
       <body className={poppins.className}>
