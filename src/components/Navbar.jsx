@@ -32,7 +32,7 @@ const Navbar = () => {
                   dispatch(setProgress(100));
                 }}
                 src={logo}
-                alt="logo"
+                alt="Hayasaka logo"
                 className=" lg:py-2  aspect-video w-[135px] h-[30.741px] lg:h-[58px] lg:w-[190px]"
               />
             </Link>

@@ -1,11 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { SITE_URL, SITE_NAME } from "@/utils/siteConfig";
+import { SITE_NAME } from "@/utils/siteConfig";
 
 export const metadata = {
   title: "Page Not Found",
   description: `The page you are looking for does not exist on ${SITE_NAME}. Head back to the home page and keep listening.`,
-  alternates: { canonical: `${SITE_URL}/` },
   robots: { index: false, follow: true },
 };
 

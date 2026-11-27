@@ -1,24 +1,38 @@
 // Single source of truth for SEO + metadata.
-// If the domain ever changes again, update SITE_URL only.
+// Forks/clones should override NEXT_PUBLIC_SITE_URL in their own environment.
 
-export const SITE_URL = "https://hayasaka.8man.in";
+const rawSiteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://hayasaka.8man.in"
+).replace(/\/+$/, "");
+
+export const SITE_URL = rawSiteUrl.startsWith("http")
+  ? rawSiteUrl
+  : `https://${rawSiteUrl}`;
+
+export const SITE_HOST = (() => {
+  try {
+    return new URL(SITE_URL).host;
+  } catch {
+    return "hayasaka.8man.in";
+  }
+})();
+
 export const SITE_NAME = "Hayasaka";
 export const SITE_BRAND = "Hayasaka Music";
-export const SITE_TAGLINE = "Free Music Streaming, MP3 Download & Playlists";
+export const SITE_TAGLINE = "Free Open-Source Music Streaming Web App";
+export const GITHUB_URL = "https://github.com/himanshu8443/hayasaka";
 
 export const DEFAULT_TITLE = `${SITE_NAME} - ${SITE_TAGLINE}`;
 export const DEFAULT_DESCRIPTION =
-  "Hayasaka is a free music streaming platform. Listen to Bollywood, Hindi, Punjabi, English and regional songs in high quality. Download MP3, build playlists, follow artists, and discover new releases - all without paywalls.";
+  "Hayasaka is a free, open-source music streaming web app built with Next.js. Discover trending Bollywood, Hindi, Punjabi, English, and regional songs, browse albums and artists, and create custom playlists.";
 
 export const DEFAULT_KEYWORDS = [
   "hayasaka",
   "hayasaka music",
   "hayasaka app",
   "hayasaka.8man.in",
-  "music streaming",
-  "free music streaming",
-  "free music download",
-  "mp3 download",
+  "open source music streaming",
+  "music streaming web app",
   "online music player",
   "listen songs online",
   "hindi songs",
@@ -27,13 +41,8 @@ export const DEFAULT_KEYWORDS = [
   "english songs",
   "tamil songs",
   "telugu songs",
-  "latest songs",
   "trending songs",
-  "new songs 2026",
   "music playlists",
-  "create playlist online",
-  "music app",
-  "high quality audio streaming",
 ];
 
 export const OG_IMAGE = "/icon-512x512.png";
@@ -41,6 +50,5 @@ export const TWITTER_HANDLE = "@hayasaka_music";
 
 export const ORG_CONTACT_EMAIL = "fryingpanuu@gmail.com";
 
-// Used only when we need an absolute URL for image/og fields.
 export const absoluteUrl = (path = "/") =>
   `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

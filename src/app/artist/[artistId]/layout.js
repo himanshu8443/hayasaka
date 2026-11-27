@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/utils/siteConfig";
+import { SITE_URL, SITE_NAME } from "@/utils/siteConfig";
 
 const siteUrl = SITE_URL;
 
@@ -24,33 +24,32 @@ export async function generateMetadata({ params }) {
   if (!artistData) {
     return {
       title: "Artist",
-      description: "Listen to this artist on Hayasaka",
+      description: `Listen to this artist on ${SITE_NAME}.`,
+      robots: { index: false, follow: true },
     };
   }
 
   const artistName = artistData?.name || "Artist";
   const fanCount = artistData?.fanCount
-    ? `${(artistData.fanCount / 1000000).toFixed(1)}M fans`
+    ? `${(artistData.fanCount / 1000000).toFixed(1)}M listeners`
     : "";
 
   return {
-    title: `${artistName} Songs - Download & Listen Free`,
-    description: `Listen to ${artistName} songs online for free. ${fanCount}. Download ${artistName} mp3 songs, albums, and top hits. Stream all ${artistName} music on Hayasaka.`,
+    title: `${artistName} - Songs & Albums`,
+    description: `Listen to ${artistName} songs online on ${SITE_NAME}.${fanCount ? ` ${fanCount}.` : ""} Stream ${artistName} top hits, albums, and curated playlists.`,
     keywords: [
       artistName,
       `${artistName} songs`,
-      `${artistName} mp3`,
-      `${artistName} download`,
       `${artistName} albums`,
       `${artistName} hits`,
       `best of ${artistName}`,
-      "artist songs download",
+      "music streaming",
     ],
     openGraph: {
-      title: `${artistName} - Songs, Albums & Music | Hayasaka`,
-      description: `Listen to ${artistName} songs online for free. ${fanCount}. Stream all ${artistName} music and download mp3.`,
+      title: `${artistName} - Songs & Albums | ${SITE_NAME}`,
+      description: `Listen to ${artistName} songs online on ${SITE_NAME}.${fanCount ? ` ${fanCount}.` : ""}`,
       url: `${siteUrl}/artist/${artistId}`,
-      siteName: "Hayasaka",
+      siteName: SITE_NAME,
       type: "profile",
       images: artistData?.image?.[2]?.url
         ? [
@@ -65,8 +64,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${artistName} - Songs, Albums & Music | Hayasaka`,
-      description: `Listen to ${artistName} songs online for free. Stream and download all ${artistName} music.`,
+      title: `${artistName} - Songs & Albums | ${SITE_NAME}`,
+      description: `Listen to ${artistName} songs online on ${SITE_NAME}.`,
       images: artistData?.image?.[2]?.url ? [artistData.image[2].url] : [],
     },
     alternates: {

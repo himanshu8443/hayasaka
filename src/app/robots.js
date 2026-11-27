@@ -6,13 +6,7 @@ export default function robots() {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/api/",
-          "/myPlaylists/",
-          "/reset-password/",
-          "/login",
-          "/signup",
-        ],
+        disallow: ["/api/", "/myPlaylists/", "/reset-password/"],
       },
       {
         userAgent: "Googlebot",
@@ -25,12 +19,10 @@ export default function robots() {
         disallow: ["/api/", "/myPlaylists/", "/reset-password/"],
       },
       {
-        // Block AI scrapers that don't drive any indexing benefit
         userAgent: ["GPTBot", "CCBot", "anthropic-ai", "ClaudeBot"],
         disallow: "/",
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

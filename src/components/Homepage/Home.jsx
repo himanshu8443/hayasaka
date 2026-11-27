@@ -1,7 +1,6 @@
 "use client";
 import { homePageData } from "@/services/dataAPI";
-import React from "react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SwiperSlide } from "swiper/react";
 import SongCard from "./SongCard";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,27 +12,33 @@ import SongBar from "./SongBar";
 import OnlineStatus from "./OnlineStatus";
 import ListenAgain from "./ListenAgain";
 
-const Home = () => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+const Home = ({ initialData = null }) => {
+  const [data, setData] = useState(initialData);
+  const [loading, setLoading] = useState(!initialData);
+  const [salutation, setSalutation] = useState("Welcome to Hayasaka");
   const dispatch = useDispatch();
   const { activeSong, isPlaying } = useSelector((state) => state.player);
   const { languages } = useSelector((state) => state.languages);
-
-  // salutation
-  const currentTime = new Date();
-  const currentHour = currentTime.getHours();
-
-  let salutation = "";
-  if (currentHour >= 5 && currentHour < 12) {
-    salutation = "Good morning";
-  } else if (currentHour >= 12 && currentHour < 18) {
-    salutation = "Good afternoon";
-  } else {
-    salutation = "Good evening";
-  }
+  const lastFetchedLangKeyRef = useRef(initialData ? "english" : null);
 
   useEffect(() => {
+    const currentHour = new Date().getHours();
+    if (currentHour >= 5 && currentHour < 12) {
+      setSalutation("Good morning");
+    } else if (currentHour >= 12 && currentHour < 18) {
+      setSalutation("Good afternoon");
+    } else {
+      setSalutation("Good evening");
+    }
+  }, []);
+
+  useEffect(() => {
+    const langKey = (Array.isArray(languages) ? languages : []).join(",");
+    if (lastFetchedLangKeyRef.current === langKey && data) {
+      return;
+    }
+    lastFetchedLangKeyRef.current = langKey;
+
     const fetchData = async () => {
       dispatch(setProgress(70));
       const res = await homePageData(languages);
@@ -57,9 +62,15 @@ const Home = () => {
   return (
     <div>
       <OnlineStatus />
-      <h1 className="text-4xl font-bold mx-2 m-9 text-white flex gap-2">
-        "{salutation}  <GiMusicalNotes />"
-      </h1>
+      <div className="mx-2 my-7">
+        <h1 className="text-4xl font-bold text-white flex items-center gap-2">
+          <span>{salutation}</span>
+          <GiMusicalNotes aria-hidden="true" />
+        </h1>
+        <p className="mt-2 text-sm text-gray-400">
+          Free, open-source music streaming web player
+        </p>
+      </div>
 
       <ListenAgain />
 

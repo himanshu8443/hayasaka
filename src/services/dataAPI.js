@@ -40,6 +40,7 @@ export async function getAlbumData(id) {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SAAVN_API}/api/albums?id=${id}`,
+      { next: { revalidate: 86400 } },
     );
     if (!response.ok) return null;
     const data = await response.json();
@@ -55,6 +56,7 @@ export async function getplaylistData(id) {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SAAVN_API}/api/playlists?id=${id}&limit=50`,
+      { next: { revalidate: 86400 } },
     );
     if (!response.ok) return null;
     const data = await response.json();
@@ -191,6 +193,7 @@ export async function getArtistData(id) {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SAAVN_API}/api/artists?id=${id}`,
+      { next: { revalidate: 86400 } },
     );
     if (!response.ok) return null;
     const data = await response.json();
@@ -206,6 +209,7 @@ export async function getArtistSongs(id, page) {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SAAVN_API}/api/artists/${id}/songs?page=${page}&`,
+      { next: { revalidate: 86400 } },
     );
     if (!response.ok) return null;
     const data = await response.json();
@@ -221,6 +225,7 @@ export async function getArtistAlbums(id, page) {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SAAVN_API}/api/artists/${id}/albums?page=${page}`,
+      { next: { revalidate: 86400 } },
     );
     if (!response.ok) return null;
     const data = await response.json();

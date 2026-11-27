@@ -1,94 +1,12 @@
 import { SITE_URL } from "@/utils/siteConfig";
+import { homePageData } from "@/services/dataAPI";
 
-const POPULAR_SEARCH_TERMS = [
-  // Brand boosters
-  "hayasaka",
-  "hayasaka music",
-  "hayasaka songs",
-  // Categories
-  "trending songs",
-  "new songs",
-  "new songs 2026",
-  "latest hindi songs",
-  "latest punjabi songs",
-  "latest english songs",
-  "bollywood songs",
-  "punjabi songs",
-  "english songs",
-  "tamil songs",
-  "telugu songs",
-  "marathi songs",
-  "bhojpuri songs",
-  "old hindi songs",
-  "90s songs",
-  "80s songs",
-  "lofi songs",
-  "indie pop",
-  "sufi songs",
-  "ghazals",
-  "qawwali",
-  "devotional songs",
-  // Moods
-  "romantic songs",
-  "sad songs",
-  "party songs",
-  "workout songs",
-  "travel songs",
-  "rain songs",
-  "love songs",
-  "breakup songs",
-  // Artists
-  "arijit singh",
-  "atif aslam",
-  "shreya ghoshal",
-  "neha kakkar",
-  "honey singh",
-  "badshah",
-  "diljit dosanjh",
-  "ap dhillon",
-  "jubin nautiyal",
-  "armaan malik",
-  "kumar sanu",
-  "kishore kumar",
-  "lata mangeshkar",
-  "mohammed rafi",
-  "sonu nigam",
-  "udit narayan",
-  "alka yagnik",
-  "sunidhi chauhan",
-  "pritam",
-  "ar rahman",
-  "vishal shekhar",
-  "amit trivedi",
-  "sachin jigar",
-  "tanishk bagchi",
-  "b praak",
-  "darshan raval",
-  "taylor swift",
-  "ed sheeran",
-  "the weeknd",
-  "drake",
-  "billie eilish",
-  // Movies / soundtracks
-  "aashiqui 2",
-  "kabir singh",
-  "animal movie songs",
-  "pushpa songs",
-  "rrr songs",
-  "kgf songs",
-  "dunki songs",
-  "jawan songs",
-  "pathaan songs",
-  // Generic
-  "download songs",
-  "free music download",
-  "stream music online",
-];
+export const revalidate = 3600;
 
-export default function sitemap() {
+export default async function sitemap() {
   const now = new Date();
 
-  const staticPages = [
+  const entries = [
     {
       url: SITE_URL,
       lastModified: now,
@@ -103,12 +21,51 @@ export default function sitemap() {
     },
   ];
 
-  const searchPages = POPULAR_SEARCH_TERMS.map((term) => ({
-    url: `${SITE_URL}/search/${encodeURIComponent(term)}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const seen = new Set(entries.map((entry) => entry.url));
 
-  return [...staticPages, ...searchPages];
+  const addEntry = (url, changeFrequency, priority) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    entries.push({
+      url,
+      lastModified: now,
+      changeFrequency,
+      priority,
+    });
+  };
+
+  try {
+    const data = await homePageData(["english", "hindi", "punjabi"]);
+    const playlists = [
+      ...(Array.isArray(data?.charts) ? data.charts : []),
+      ...(Array.isArray(data?.playlists) ? data.playlists : []),
+    ];
+    for (const item of playlists) {
+      if (item?.id) {
+        addEntry(
+          `${SITE_URL}/playlist/${encodeURIComponent(String(item.id))}`,
+          "daily",
+          0.8,
+        );
+      }
+    }
+
+    const albums = [
+      ...(Array.isArray(data?.albums) ? data.albums : []),
+      ...(Array.isArray(data?.trending?.albums) ? data.trending.albums : []),
+    ];
+    for (const item of albums) {
+      if (item?.id) {
+        addEntry(
+          `${SITE_URL}/album/${encodeURIComponent(String(item.id))}`,
+          "weekly",
+          0.7,
+        );
+      }
+    }
+  } catch (error) {
+    console.log("sitemap generation warning:", error);
+  }
+
+  return entries;
 }

@@ -1,28 +1,37 @@
 "use client";
 
 import Homepage from "@/components/Homepage/Home";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function HomeClient() {
+export default function HomeClient({ initialData = null }) {
   const [showtip, setShowtip] = useState(false);
   const [toturialComplete, setToturialComplete] = useState(false);
 
-  useLayoutEffect(() => {
-    setToturialComplete(JSON.parse(localStorage.getItem("toturialComplete")));
+  useEffect(() => {
+    try {
+      const done = Boolean(
+        JSON.parse(localStorage.getItem("toturialComplete") || "false")
+      );
+      setToturialComplete(done);
+      if (done) return;
 
-    setTimeout(() => {
-      if (!toturialComplete) {
+      const timer = setTimeout(() => {
         setShowtip(true);
-      }
-    }, 5000);
+      }, 5000);
+      return () => clearTimeout(timer);
+    } catch {
+      // ignore storage access errors
+    }
   }, []);
-
-  useEffect(() => {}, [toturialComplete]);
 
   const handleClick = () => {
     setShowtip(false);
     setToturialComplete(true);
-    localStorage.setItem("toturialComplete", true);
+    try {
+      localStorage.setItem("toturialComplete", "true");
+    } catch {
+      // ignore storage access errors
+    }
   };
 
   return (
@@ -48,7 +57,7 @@ export default function HomeClient() {
         </div>
       )}
       <div className="mx-auto relative flex flex-col w-11/12 text-white">
-        <Homepage />
+        <Homepage initialData={initialData} />
       </div>
     </div>
   );

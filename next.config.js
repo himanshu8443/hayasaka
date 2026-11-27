@@ -1,4 +1,15 @@
 /** @type {import('next').NextConfig} */
+const allowedHost = (() => {
+  try {
+    const raw = (
+      process.env.NEXT_PUBLIC_SITE_URL || "https://hayasaka.8man.in"
+    ).trim();
+    return new URL(raw.startsWith("http") ? raw : `https://${raw}`).host;
+  } catch {
+    return "hayasaka.8man.in";
+  }
+})();
+
 const nextConfig = {
   agentRules: false,
   images: {
@@ -11,6 +22,12 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        // Prevent forks/clones or preview hosts from being indexed by search engines.
+        source: "/:path*",
+        missing: [{ type: "host", value: allowedHost }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
       {
         // Strong canonical signal + safe defaults across all routes.
         source: "/:path*",

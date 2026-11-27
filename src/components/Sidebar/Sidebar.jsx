@@ -36,7 +36,7 @@ const Sidebar = ({ showNav, setShowNav }) => {
                 dispatch(setProgress(100));
               }}
               src={logoWhite}
-              alt="logo"
+              alt="Hayasaka logo"
               className="lg:py-2 aspect-video w-[135px] h-[30.741px] lg:h-[58px] lg:w-[190px]"
             />
           </Link>

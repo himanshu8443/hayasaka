@@ -24,7 +24,8 @@ export async function generateMetadata({ params }) {
   if (!albumData) {
     return {
       title: "Album",
-      description: "Listen to this album on Hayasaka",
+      description: `Listen to this album on ${SITE_NAME}.`,
+      robots: { index: false, follow: true },
     };
   }
 
@@ -36,23 +37,22 @@ export async function generateMetadata({ params }) {
   const year = albumData?.year || "";
 
   return {
-    title: `${albumName} - ${artistNames}`,
-    description: `Listen to ${albumName} by ${artistNames}. ${songCount} songs. Download and stream ${albumName} album for free on Hayasaka. Released in ${year}.`,
+    title: artistNames ? `${albumName} - ${artistNames}` : albumName,
+    description: `Listen to ${albumName}${artistNames ? ` by ${artistNames}` : ""} on ${SITE_NAME}. ${songCount} tracks.${year ? ` Released in ${year}.` : ""}`,
     keywords: [
       albumName,
       artistNames,
       `${albumName} album`,
       `${albumName} songs`,
-      `${albumName} download`,
-      `${artistNames} songs`,
-      "album download",
-      "free music",
-    ],
+      artistNames ? `${artistNames} songs` : "",
+      "music album",
+      "stream music online",
+    ].filter(Boolean),
     openGraph: {
-      title: `${albumName} by ${artistNames} | Hayasaka`,
-      description: `Listen to ${albumName} by ${artistNames}. ${songCount} songs. Stream and download for free.`,
+      title: `${albumName}${artistNames ? ` by ${artistNames}` : ""} | ${SITE_NAME}`,
+      description: `Listen to ${albumName}${artistNames ? ` by ${artistNames}` : ""}. ${songCount} songs on ${SITE_NAME}.`,
       url: `${siteUrl}/album/${albumId}`,
-      siteName: "Hayasaka",
+      siteName: SITE_NAME,
       type: "music.album",
       images: albumData?.image?.[2]?.url
         ? [
@@ -67,8 +67,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${albumName} by ${artistNames} | Hayasaka`,
-      description: `Listen to ${albumName} by ${artistNames}. ${songCount} songs. Stream and download for free.`,
+      title: `${albumName}${artistNames ? ` by ${artistNames}` : ""} | ${SITE_NAME}`,
+      description: `Listen to ${albumName}${artistNames ? ` by ${artistNames}` : ""}. ${songCount} songs on ${SITE_NAME}.`,
       images: albumData?.image?.[2]?.url ? [albumData.image[2].url] : [],
     },
     alternates: {

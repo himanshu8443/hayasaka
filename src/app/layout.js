@@ -7,12 +7,13 @@ import Favicon from "./favicon.ico";
 import SongsHistory from "@/components/SongsHistory";
 import { Toaster } from "react-hot-toast";
 import AuthProvider from "./AuthProvider";
+import AnalyticsScripts from "@/components/AnalyticsScripts";
 import { Poppins } from "next/font/google";
-import Script from "next/script";
 import {
   SITE_URL,
   SITE_NAME,
   SITE_TAGLINE,
+  GITHUB_URL,
   DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
   DEFAULT_KEYWORDS,
@@ -26,6 +27,10 @@ const poppins = Poppins({
   subsets: ["latin-ext"],
   display: "swap",
 });
+
+const googleSiteVerification =
+  process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+  "xKWFwcLg7uqtQGOTNIKraZ8uxuWF9Jxa_By43QL3678";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,9 +48,9 @@ export const metadata = {
   category: "music",
   classification: "Music Streaming",
   referrer: "origin-when-cross-origin",
-  verification: {
-    google: "xKWFwcLg7uqtQGOTNIKraZ8uxuWF9Jxa_By43QL3678",
-  },
+  verification: googleSiteVerification
+    ? { google: googleSiteVerification }
+    : undefined,
   icons: [
     { rel: "icon", url: Favicon.src },
     { rel: "apple-touch-icon", url: "/icon-192x192.png" },
@@ -86,13 +91,6 @@ export const metadata = {
       "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
-    },
-  },
-  alternates: {
-    canonical: SITE_URL,
-    languages: {
-      "en-US": SITE_URL,
-      "x-default": SITE_URL,
     },
   },
   formatDetection: {
@@ -159,7 +157,7 @@ const jsonLd = {
       image: { "@id": `${SITE_URL}/#logo` },
       foundingDate: "2023",
       slogan: SITE_TAGLINE,
-      sameAs: ["https://github.com/himanshu8443/hayasaka"],
+      sameAs: [GITHUB_URL],
     },
     {
       "@type": "WebApplication",
@@ -182,55 +180,16 @@ const jsonLd = {
       },
       featureList: [
         "Free unlimited music streaming",
-        "MP3 song download",
         "Custom playlist creation",
         "Favorite songs library",
         "Lyrics and album art",
         "Artist and album browsing",
         "Multi-language music (Hindi, English, Punjabi, Tamil, Telugu)",
         "Offline ready PWA",
-        "Ad-light listening experience",
+        "Ad-free open-source web player",
       ],
       screenshot: absoluteUrl(OG_IMAGE),
       publisher: { "@id": `${SITE_URL}/#organization` },
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/#faq`,
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "Is Hayasaka free to use?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. Hayasaka is completely free. You can stream and download music, build playlists, and follow artists without paying anything.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do I need to sign up to listen on Hayasaka?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "You can stream music on Hayasaka without an account. Sign up only if you want to save favorites and create personal playlists synced across devices.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What languages of songs are available on Hayasaka?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Hayasaka covers Hindi, English, Punjabi, Tamil, Telugu, Bhojpuri, Marathi, Bengali, Gujarati, and more, including Bollywood and indie tracks.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can I download MP3 songs from Hayasaka?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. Each track on Hayasaka offers a download option so you can save songs in MP3 format for offline listening.",
-          },
-        },
-      ],
     },
   ],
 };
@@ -244,21 +203,8 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <Script src="https://scripts.simpleanalyticscdn.com/latest.js" />
-      <Script
-        async
-        src="https://www.googletagmanager.com/gtag/js?id=G-Z4FJ5T627Q"
-      ></Script>
-      <Script>
-        {`
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-Z4FJ5T627Q');
-  `}
-      </Script>
       <body className={poppins.className}>
+        <AnalyticsScripts />
         <Providers>
           <AuthProvider>
             <TopProgressBar />

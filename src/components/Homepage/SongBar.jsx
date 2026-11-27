@@ -47,7 +47,7 @@ const SongBar = ({ playlist, i }) => {
             width={80}
             height={80}
             loading="lazy"
-            alt="song_img"
+            alt={playlist?.title || playlist?.name || "Playlist cover"}
             srcSet={`${playlist?.image?.[0]?.url || playlist?.image?.[0]?.link || ""} 320w, ${
               playlist?.image?.[1]?.url || playlist?.image?.[1]?.link || ""
             } 480w, ${playlist?.image?.[2]?.url || playlist?.image?.[2]?.link || ""} 800w`}

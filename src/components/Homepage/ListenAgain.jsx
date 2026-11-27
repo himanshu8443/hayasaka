@@ -1,14 +1,13 @@
 "use client";
 import ListenAgainCard from "../ListenAgainCard";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { setAutoAdd } from "@/redux/features/playerSlice";
-import { setLanguages } from "@/redux/features/languagesSlice";
 
 const ListenAgain = () => {
   const [songHistory, setSongHistory] = useState([]);
   const dispatch = useDispatch();
-  useLayoutEffect(() => {
+  useEffect(() => {
     setSongHistory(
       localStorage?.getItem("songHistory")
         ? JSON.parse(localStorage.getItem("songHistory"))

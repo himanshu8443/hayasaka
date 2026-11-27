@@ -112,7 +112,11 @@ const SongCard = ({ song, isPlaying, activeSong }) => {
             width={200}
             height={200}
             loading="lazy"
-            alt="song_img"
+            alt={
+              song?.name?.replaceAll("&#039;", "'")?.replaceAll("&amp;", "&") ||
+              song?.title ||
+              "Track cover"
+            }
             srcSet={`${song?.image?.[0]?.url || song?.image?.[0]?.link || ""} 320w, ${
               song?.image?.[1]?.url || song?.image?.[1]?.link || ""
             } 480w, ${song?.image?.[2]?.url || song?.image?.[2]?.link || ""} 800w`}

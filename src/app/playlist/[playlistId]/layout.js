@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/utils/siteConfig";
+import { SITE_URL, SITE_NAME } from "@/utils/siteConfig";
 
 const siteUrl = SITE_URL;
 
@@ -24,7 +24,8 @@ export async function generateMetadata({ params }) {
   if (!playlistData) {
     return {
       title: "Playlist",
-      description: "Listen to this playlist on Hayasaka",
+      description: `Listen to this playlist on ${SITE_NAME}.`,
+      robots: { index: false, follow: true },
     };
   }
 
@@ -34,20 +35,19 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `${playlistName} - Playlist`,
-    description: `Listen to ${playlistName} playlist. ${songCount} songs. ${description}. Stream and download all songs for free on Hayasaka.`,
+    description: `Listen to ${playlistName} playlist on ${SITE_NAME}. ${songCount} songs.${description ? ` ${description}` : ""}`,
     keywords: [
       playlistName,
       `${playlistName} playlist`,
       `${playlistName} songs`,
       "music playlist",
-      "free playlist download",
-      "stream playlist",
+      "stream playlist online",
     ],
     openGraph: {
-      title: `${playlistName} Playlist | Hayasaka`,
-      description: `Listen to ${playlistName} playlist. ${songCount} songs. Stream and download for free.`,
+      title: `${playlistName} Playlist | ${SITE_NAME}`,
+      description: `Listen to ${playlistName} playlist. ${songCount} songs on ${SITE_NAME}.`,
       url: `${siteUrl}/playlist/${playlistId}`,
-      siteName: "Hayasaka",
+      siteName: SITE_NAME,
       type: "music.playlist",
       images: playlistData?.image?.[2]?.url
         ? [
@@ -62,8 +62,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${playlistName} Playlist | Hayasaka`,
-      description: `Listen to ${playlistName} playlist. ${songCount} songs. Stream and download for free.`,
+      title: `${playlistName} Playlist | ${SITE_NAME}`,
+      description: `Listen to ${playlistName} playlist. ${songCount} songs on ${SITE_NAME}.`,
       images: playlistData?.image?.[2]?.url ? [playlistData.image[2].url] : [],
     },
     alternates: {

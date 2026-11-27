@@ -7,7 +7,7 @@ import { HiChevronDown } from "react-icons/hi2";
 const Languages = () => {
   const dispatch = useDispatch();
   const { languages } = useSelector((state) => state.languages);
-  const [selectedLanguages, setSelectedLanguages] = useState([...languages]);
+  const selectedLanguages = Array.isArray(languages) ? languages : [];
   const [isOpen, setIsOpen] = useState(false);
 
   const languageList = [
@@ -22,13 +22,9 @@ const Languages = () => {
   ];
 
   const handleLanguageToggle = (id) => {
-    let updatedLanguages;
-    if (selectedLanguages.includes(id)) {
-      updatedLanguages = selectedLanguages.filter((lang) => lang !== id);
-    } else {
-      updatedLanguages = [...selectedLanguages, id];
-    }
-    setSelectedLanguages(updatedLanguages);
+    const updatedLanguages = selectedLanguages.includes(id)
+      ? selectedLanguages.filter((lang) => lang !== id)
+      : [...selectedLanguages, id];
     dispatch(setLanguages(updatedLanguages));
   };
 
