@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
   const playlistId = resolvedParams?.playlistId;
   const playlistData = await getPlaylistData(playlistId);
 
-  if (!playlistData) {
+  if (!playlistData?.id || !playlistData?.name) {
     return {
       title: "Playlist",
       description: `Listen to this playlist on ${SITE_NAME}.`,

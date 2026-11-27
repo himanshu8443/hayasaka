@@ -2,6 +2,7 @@ import Link from "next/link";
 import HomeClient from "./HomeClient";
 import { homePageData } from "@/services/dataAPI";
 import { GITHUB_URL, SITE_NAME, SITE_URL } from "@/utils/siteConfig";
+import { extractCatalogLinks } from "@/utils/catalogLinks";
 
 export const revalidate = 3600;
 
@@ -12,10 +13,12 @@ export const metadata = {
 };
 
 export default async function Home() {
-  const initialData = await homePageData(["english"]);
-  const charts = Array.isArray(initialData?.charts)
-    ? initialData.charts.filter((chart) => chart?.id).slice(0, 6)
-    : [];
+  const [initialData, catalog] = await Promise.all([
+    homePageData(["english"]),
+    homePageData(["english", "hindi", "punjabi"]),
+  ]);
+
+  const { playlists, albums } = extractCatalogLinks(catalog || initialData);
 
   return (
     <div>
@@ -41,19 +44,38 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        {charts.length > 0 && (
+        {playlists.length > 0 && (
           <nav
-            aria-label="Popular charts"
+            aria-label="Charts and playlists"
             className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-400"
           >
-            <span className="text-gray-300 font-medium">Charts:</span>
-            {charts.map((chart) => (
+            <span className="text-gray-300 font-medium">
+              Charts &amp; Playlists:
+            </span>
+            {playlists.map((link) => (
               <Link
-                key={chart.id}
-                href={`/playlist/${chart.id}`}
+                key={link.href}
+                href={link.href}
                 className="hover:text-white transition-colors"
               >
-                {chart?.title || chart?.name || "Featured Chart"}
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {albums.length > 0 && (
+          <nav
+            aria-label="Trending albums"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-400"
+          >
+            <span className="text-gray-300 font-medium">Albums:</span>
+            {albums.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="hover:text-white transition-colors"
+              >
+                {link.label}
               </Link>
             ))}
           </nav>

@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/utils/siteConfig";
 import { homePageData } from "@/services/dataAPI";
+import { extractCatalogLinks } from "@/utils/catalogLinks";
 
 export const revalidate = 3600;
 
@@ -21,47 +22,26 @@ export default async function sitemap() {
     },
   ];
 
-  const seen = new Set(entries.map((entry) => entry.url));
-
-  const addEntry = (url, changeFrequency, priority) => {
-    if (seen.has(url)) return;
-    seen.add(url);
-    entries.push({
-      url,
-      lastModified: now,
-      changeFrequency,
-      priority,
-    });
-  };
-
   try {
     const data = await homePageData(["english", "hindi", "punjabi"]);
-    const playlists = [
-      ...(Array.isArray(data?.charts) ? data.charts : []),
-      ...(Array.isArray(data?.playlists) ? data.playlists : []),
-    ];
+    const { playlists, albums } = extractCatalogLinks(data);
+
     for (const item of playlists) {
-      if (item?.id) {
-        addEntry(
-          `${SITE_URL}/playlist/${encodeURIComponent(String(item.id))}`,
-          "daily",
-          0.8,
-        );
-      }
+      entries.push({
+        url: `${SITE_URL}${item.href}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.8,
+      });
     }
 
-    const albums = [
-      ...(Array.isArray(data?.albums) ? data.albums : []),
-      ...(Array.isArray(data?.trending?.albums) ? data.trending.albums : []),
-    ];
     for (const item of albums) {
-      if (item?.id) {
-        addEntry(
-          `${SITE_URL}/album/${encodeURIComponent(String(item.id))}`,
-          "weekly",
-          0.7,
-        );
-      }
+      entries.push({
+        url: `${SITE_URL}${item.href}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      });
     }
   } catch (error) {
     console.log("sitemap generation warning:", error);

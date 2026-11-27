@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
   const albumId = resolvedParams?.albumId;
   const albumData = await getAlbumData(albumId);
 
-  if (!albumData) {
+  if (!albumData?.id || !albumData?.name) {
     return {
       title: "Album",
       description: `Listen to this album on ${SITE_NAME}.`,
